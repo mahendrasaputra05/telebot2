@@ -22,7 +22,8 @@ const handlePakasirWebhook = async (req, res) => {
         }
 
         // We only process if payment is successfully completed
-        if (['PAID', 'SETTLED', 'SUCCESS'].includes(status.toUpperCase())) {
+        const validStatuses = ['PAID', 'SETTLED', 'SUCCESS', 'COMPLETED'];
+        if (validStatuses.includes(String(status).toUpperCase())) {
             
             // 1. Fetch order details
             const order = await getOrderByInvoiceId(invoiceId);
