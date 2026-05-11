@@ -2,7 +2,7 @@ const axios = require('axios');
 const config = require('../config');
 const logger = require('../utils/logger');
 
-const PAKASIR_API_URL = 'https://api.pakasir.com/api/v1'; // Assuming this is the endpoint
+const PAKASIR_API_URL = 'https://app.pakasir.com/api'; 
 
 /**
  * Generate a payment invoice via Pakasir API
@@ -13,23 +13,25 @@ const PAKASIR_API_URL = 'https://api.pakasir.com/api/v1'; // Assuming this is th
  */
 const generateInvoice = async (invoiceId, amount, customerName) => {
     try {
+        // Payload based on Pakasir documentation
         const payload = {
-            slug: config.PAKASIR_SLUG,
-            amount: amount,
-            order_id: invoiceId, // Used as external_id for webhook reference
-            customer_name: customerName,
-            // You might need to adjust the payload based on actual Pakasir API docs
+            project: config.PAKASIR_SLUG,
+            api_key: config.PAKASIR_API_KEY,
+            order_id: invoiceId,
+            amount: amount
         };
 
-        const response = await axios.post(`${PAKASIR_API_URL}/invoices`, payload, {
+        const response = await axios.post(`${PAKASIR_API_URL}/transactioncreate/qris`, payload, {
             headers: {
-                'Authorization': `Bearer ${config.PAKASIR_API_KEY}`,
                 'Content-Type': 'application/json'
             }
         });
 
+        // The response format from Pakasir usually contains the URL in data.payment_url or data.url
         if (response.data && response.data.data && response.data.data.payment_url) {
             return response.data.data.payment_url;
+        } else if (response.data && response.data.data && response.data.data.url) {
+            return response.data.data.url;
         }
 
         throw new Error('Invalid response from Pakasir API');

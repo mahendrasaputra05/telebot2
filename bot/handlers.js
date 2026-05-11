@@ -145,7 +145,7 @@ const handleBuyProduct = async (chatId, productId, username) => {
 
     } catch (error) {
         logger.error(`Error in handleBuyProduct for user ${chatId}`, error);
-        bot.sendMessage(chatId, '❌ Terjadi kesalahan saat memproses pesanan. Silakan coba lagi.');
+        bot.sendMessage(chatId, `❌ Terjadi kesalahan saat memproses pesanan. Silakan coba lagi.\n\n_Debug Info: ${error.message}_`, { parse_mode: 'Markdown' });
     }
 };
 
