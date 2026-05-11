@@ -130,15 +130,14 @@ const handleBuyProduct = async (chatId, productId, username) => {
             `🧾 *Invoice*: ${order.invoice_id}\n` +
             `📦 *Produk*: ${product.name}\n` +
             `💰 *Total*: Rp${product.price.toLocaleString('id-ID')}\n\n` +
-            `Silakan selesaikan pembayaran melalui link di bawah ini. Sistem akan otomatis mengirimkan akun setelah pembayaran berhasil.\n\n` +
-            `🔗 [Link Pembayaran](${paymentUrl})`;
+            `Silakan *Scan QR Code* di atas untuk menyelesaikan pembayaran. Sistem akan otomatis mengirimkan akun Anda setelah pembayaran berhasil.`;
 
-        bot.sendMessage(chatId, invoiceMsg, {
+        bot.sendPhoto(chatId, paymentUrl, {
+            caption: invoiceMsg,
             parse_mode: 'Markdown',
-            disable_web_page_preview: true,
             reply_markup: {
                 inline_keyboard: [
-                    [{ text: '💸 Bayar Sekarang', url: paymentUrl }]
+                    [{ text: 'Buka Gambar QR', url: paymentUrl }]
                 ]
             }
         });

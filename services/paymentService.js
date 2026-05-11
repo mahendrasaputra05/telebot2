@@ -27,11 +27,11 @@ const generateInvoice = async (invoiceId, amount, customerName) => {
             }
         });
 
-        // The response format from Pakasir usually contains the URL in data.payment_url or data.url
-        if (response.data && response.data.data && response.data.data.payment_url) {
-            return response.data.data.payment_url;
-        } else if (response.data && response.data.data && response.data.data.url) {
-            return response.data.data.url;
+        // The response format from Pakasir returns the raw QRIS string in data.payment.payment_number
+        if (response.data && response.data.payment && response.data.payment.payment_number) {
+            const qrisString = response.data.payment.payment_number;
+            // Generate a QR Code URL using QuickChart so the user can scan it directly in Telegram
+            return `https://quickchart.io/qr?size=300&text=${encodeURIComponent(qrisString)}`;
         }
 
         throw new Error('Invalid response from Pakasir API');
@@ -45,7 +45,8 @@ const generateInvoice = async (invoiceId, amount, customerName) => {
             return `https://pakasir.com/pay/${invoiceId}`;
         }
         
-        throw new Error('Failed to generate payment invoice');
+        const errorDetail = error.response ? JSON.stringify(error.response.data) : error.message;
+        throw new Error(`Failed to generate payment invoice: ${errorDetail}`);
     }
 };
 
